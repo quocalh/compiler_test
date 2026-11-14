@@ -23,6 +23,9 @@ void interpreter_execute_block_statement(Status* status,
 void interpreter_execute_if_statement(Status* status, 
     Interpreter* interpreter, IfStmt* stmt);
 
+void interpreter_execute_while_stmt(Status* status, 
+    Interpreter* interpreter, WhileStmt* stmt);
+
 void interpreter_execute_vardecl_statement(Status* status,
     Interpreter* interpreter, VarDeclareStmt* stmt);
 

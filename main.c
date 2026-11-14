@@ -47,8 +47,9 @@ int main()
     // init scanner
     // Scanner* scanner = scanner_init(status, "test_codes/ast_expr_test.txt");
     // Scanner* scanner = scanner_init(status, "test_codes/ast_exec_block_test.txt");
+    // Scanner* scanner = scanner_init(status, "test_codes/ast_control_flow_test.txt");
 
-    Scanner* scanner = scanner_init(status, "test_codes/ast_control_flow_test.txt");
+    Scanner* scanner = scanner_init(status, "test_codes/ast_while_test.txt");
     if (!STATUS_OK(status)) goto CLEAN_SCANNER;
 
     // extracting tokens

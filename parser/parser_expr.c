@@ -359,7 +359,8 @@ Expr* parser_factor(Status* status, Parser* parser)
         TokenType op = token->type;
         
         if (op == STAR || 
-            op == SLASH) 
+            op == SLASH ||
+            op == REMAINDER) 
             parser->current++;
         else 
             break;
@@ -528,7 +529,6 @@ Expr* parser_primary(Status* status, Parser* parser)
             return NULL;
         }
     }
-
 
     Literal* literal = parser_arena_expr_allocate_literal(status, parser, 
         _lexeme, token->type);

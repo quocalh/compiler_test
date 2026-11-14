@@ -520,8 +520,21 @@ void scanner_token_extracting(Status* status, Scanner* scanner)
             case '*':
                 add_token(status, scanner, STAR);
                 break;
+            case '%':
+                add_token(status, scanner, REMAINDER);
+                break;
             case '!':
+                // !=
+                if (match(status, scanner, scanner->current + 1, '='))
+                {
+                    scanner->current++;
+                    add_token(status, scanner, BANG_EQUAL);
+                    goto BANG_EQUAL;
+                }
+                // !
                 add_token(status, scanner, BANG);
+
+                BANG_EQUAL:
                 break;
             case '/':
             {

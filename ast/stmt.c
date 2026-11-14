@@ -24,6 +24,10 @@ void stmt_debug_dispatch(Status* status, void* stmt,
         case IF_STMT:
             stmt_debug_if_stmt(status, stmt, indent);
             break;
+        
+        case WHILE_STMT:
+            stmt_debug_while_stmt(status, stmt, indent);
+            break;
 
         case VARDECL_STMT:
             stmt_debug_var_declare_stmt(status, stmt, indent);
@@ -100,14 +104,30 @@ void stmt_debug_var_declare_stmt(Status* status, VarDeclareStmt* var_declare_stm
     PRINT_TABS(indent); printf("VAR DECL: %s\n", var_declare_stmt->name);
 
     indent++;
-    PRINT_TABS(indent); printf("initializer: \n");
+    PRINT_TABS(indent); printf("INITIALIZER: \n");
 
     Expr* initializer = var_declare_stmt->initializer;
     if (!initializer)
     {
-        PRINT_TABS(indent + 1);printf("NULL:D\n");
+        PRINT_TABS(indent + 1);printf("NULL*\n");
     }
     else
         expr_debug_dispatch(status, initializer, indent + 1);
+    indent--;
+}
+
+void stmt_debug_while_stmt(Status* status, WhileStmt* while_stmt, 
+    int indent)
+{
+    PRINT_TABS(indent); printf("WHILE\n");
+    PRINT_TABS(indent); printf("COND: \n");
+
+    indent++;
+    expr_debug_dispatch(status, while_stmt->cond, indent);
+    indent--;
+
+    PRINT_TABS(indent); printf("BODY: \n");
+    indent++;
+    stmt_debug_dispatch(status, while_stmt->body, indent);
     indent--;
 }

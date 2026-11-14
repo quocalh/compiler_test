@@ -1,0 +1,11 @@
+var i = 0;
+
+while (i < 10)
+{
+    PRINT i;
+    if (i % 2 == 0)
+        PRINT "number even";
+    else
+        PRINT "number odd";
+    i = i + 1;
+}

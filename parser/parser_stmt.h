@@ -26,16 +26,14 @@
 
 Stmt* parser_arena_stmt_allocate_stmt(Status* status, Parser* parser, 
     Expr* expr);
-
 PrintStmt* parser_arena_stmt_allocate_print_stmt(Status* status, Parser* parser, 
     Expr* expr);
-
 BlockStmt* parser_arena_stmt_allocate_block_stmt(Status* status, Parser* parser, 
     size_t length, Stmt* head);
-
-VarDeclareStmt* parser_arena_stmt_allocate_vardecl_stmt(Status* status, Parser* parser, 
-    const char* name, Expr* initializer);
-
+IfStmt* parser_arena_stmt_allocate_if_stmt(Status* status, Parser* parser, 
+    Expr* cond, Stmt* then_brnch, Stmt* else_brnch);
+WhileStmt* parser_arena_stmt_allocate_while_stmt(Status* status, Parser* parser, 
+    Expr* cond, Stmt* body);
 VarDeclareStmt* parser_arena_stmt_allocate_vardecl_stmt(Status* status, Parser* parser, 
     const char* name, Expr* initializer);
 
@@ -48,6 +46,7 @@ Stmt* parser_stmt(Status* status, Parser* parser);
 PrintStmt* parser_print_stmt(Status* status, Parser* parser);
 BlockStmt* parser_block_stmt(Status* staus, Parser* parser);
 IfStmt* parser_if_stmt(Status* status, Parser* parser);
+WhileStmt* parser_while_stmt(Status* status, Parser* parser);
 VarDeclareStmt* parser_vardecl_stmt(Status* status, Parser* parser);
 
 #endif

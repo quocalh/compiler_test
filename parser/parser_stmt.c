@@ -75,6 +75,20 @@ IfStmt* parser_arena_stmt_allocate_if_stmt(Status* status, Parser* parser,
     
 }
 
+WhileStmt* parser_arena_stmt_allocate_while_stmt(Status* status, Parser* parser, 
+    Expr* cond, Stmt* body)
+{
+    WhileStmt* stmt = arena_allocate(status, parser->statement_arena, sizeof(*stmt));
+    if (!STATUS_OK(status)) return NULL;
+
+    *stmt = (WhileStmt){
+        .type = WHILE_STMT,
+        .cond = cond,
+        .body = body,
+    };
+    return stmt; 
+}
+
 // parser statements
 Stmt* parser_stmt(Status* status, Parser* parser)
 {
@@ -214,6 +228,60 @@ IfStmt* parser_if_stmt(Status* status, Parser* parser)
 
     IfStmt* stmt = parser_arena_stmt_allocate_if_stmt(status, parser, 
         cond, then_brnch, else_brnch
+    );
+    if (!STATUS_OK(status)) return NULL;
+
+    return stmt;
+}
+
+WhileStmt* parser_while_stmt(Status* status, Parser* parser)
+{
+    // while (cond) *body
+    // while (cond);
+
+    // consume the while 
+    parser->current++;
+    
+    // consume the left paren
+    PARSE_CONSUME_TOKEN(status, parser, LEFT_PAREN, 
+        PARSER_PARSE_EXPECT_CHARACTER, "expect a left paren '('.");
+
+    // consume the cond (expr)
+    Expr* cond = parser_expression(status, parser);
+    if (!STATUS_OK(status)) return NULL;
+
+    // consume the right paren 
+    PARSE_CONSUME_TOKEN(status, parser, RIGHT_PAREN, 
+        PARSER_PARSE_EXPECT_CHARACTER, "expect a right paren ')'.");
+    
+    // consume the body
+    Stmt* body = NULL;
+    if (parser->current < parser->_tokens->length)
+    {
+        Token* token = parser_peek_token(status, parser, parser->current);
+        if (!STATUS_OK(status)) return NULL;
+
+        // if a semi-colon then body == NULL + consume the semicolon
+        if (token->type == SEMICOLON) 
+        {
+            body = NULL; 
+            parser->current++;
+        }
+        else 
+        {
+            body = parser_parse_declaration(status, parser);
+            if (!STATUS_OK(status)) return NULL;
+        }
+    }
+    else
+    {
+        SET_STATUS(status, WHILE_STMT_MISSING_BODY, "while stmt missing a body.");
+        return NULL;
+    }
+    
+    // create the while stmt
+    WhileStmt* stmt = parser_arena_stmt_allocate_while_stmt(
+        status, parser, cond, body
     );
     if (!STATUS_OK(status)) return NULL;
 

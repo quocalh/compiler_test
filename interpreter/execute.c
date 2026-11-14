@@ -28,6 +28,11 @@ void interpreter_execute_stmt_dispatch(Status* status,
             interpreter_execute_if_statement(status, 
                 interpreter, (IfStmt*)stmt);
             break;
+        
+        case WHILE_STMT:
+            interpreter_execute_while_stmt(status, 
+                interpreter, (WhileStmt*)stmt);
+            break;
 
         case VARDECL_STMT:
             interpreter_execute_vardecl_statement(status, 
@@ -121,6 +126,34 @@ void interpreter_execute_if_statement(Status* status,
     VALUE_DESTRUCT:
     value_destruct(status, value);
     return;
+}
+
+void interpreter_execute_while_stmt(Status* status, 
+    Interpreter* interpreter, WhileStmt* stmt)
+{
+    Value* value;
+    bool verdict;
+
+    while (true)
+    {
+        value = evaluate_expr_dispatch(status, interpreter, stmt->cond);
+        if (!STATUS_OK(status)) goto VALUE_DESTRUCT;
+        
+        verdict = evaluate_truthy_bool_value(value);
+        value_destruct(status, value);
+
+        if (verdict)
+        {
+            interpreter_execute_stmt_dispatch(status, interpreter, stmt->body);
+            if (!STATUS_OK(status)) return;
+        }
+        else break;
+    }
+    return;
+
+    VALUE_DESTRUCT:
+    value_destruct(status, value);
+    return;    
 }
 
 void interpreter_execute_vardecl_statement(Status* status,

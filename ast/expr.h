@@ -3,9 +3,11 @@
 
 #include "../misc/error.h"
 #include "../lexer/token.h"
+#include "../misc/vector.h"
 
 typedef enum{
     EXPRESSION,
+    MNEMONIC, // LEN, INT, DOUBLE 
     ASSIGN,
     LOGICAL,
     BINARY,
@@ -26,6 +28,13 @@ typedef struct Expr{
     ExpressionType type;
     struct Expr* expr;
 } Expr;
+
+typedef struct{
+    ExpressionType type;
+    Vector* args;
+} Mnemonic; 
+// same mechanic as block
+
 
 typedef struct{
     ExpressionType type;

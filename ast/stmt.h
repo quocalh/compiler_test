@@ -11,11 +11,11 @@ typedef enum{
     PRINT_STMT,
     BLOCK_STMT,
     VARDECL_STMT,
+
     IF_STMT,
     FOR_STMT,
     WHILE_STMT,
 } StmtType;
-
 
 typedef struct{
     StmtType type; 
@@ -50,6 +50,22 @@ typedef struct{
     Expr* initializer; 
 } VarDeclareStmt;
 
+typedef struct{
+    StmtType type;
+    Expr* cond;
+    Stmt* body;
+} WhileStmt;
+
+typedef struct{
+    StmtType type;
+
+    Stmt* initializer; 
+    Expr* cond; 
+    Expr* stop;
+
+    Stmt* body;
+} ForStmt;
+
 
 // init (arena created struct set -> skipped)
 
@@ -72,6 +88,12 @@ void stmt_debug_if_stmt(Status* status, IfStmt* stmt,
 
 void stmt_debug_var_declare_stmt(Status* status, VarDeclareStmt* 
     var_declare_stmt, int indent);
+
+void stmt_debug_for_stmt(Status* status, ForStmt* for_stmt, 
+    int indent);
+
+void stmt_debug_while_stmt(Status* status, WhileStmt* while_stmt, 
+    int indent);
 
 // destruct (arena created struct set -> skipped)
 
