@@ -40,6 +40,8 @@ int main()
     status_setup(&_status);
     Status* status = &_status;
 
+    printf("hello world\n");
+
 
 #ifndef SCANNER_PHASE
     return 1;
