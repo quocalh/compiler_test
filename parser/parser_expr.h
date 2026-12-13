@@ -18,6 +18,8 @@ Unary* parser_arena_expr_allocate_unary(Status* status, Parser* parser,
     Expr* expr, TokenType op);
 Grouping* parser_arena_expr_allocate_grouping(Status* status, Parser* parser,
     Expr* expr);
+Call* parser_arena_expr_allocate_call(Status* status, Parser* parser,
+    Expr** args, size_t arg_count, Expr* callee, Token* token);
 PostFix* parser_arena_expr_allocate_postfix(Status* status, Parser* parser, 
     Expr* array, Expr* index);
 Literal* parser_arena_expr_allocate_literal(Status* status, Parser* parser, 
@@ -36,6 +38,7 @@ Expr* parser_term(Status* status, Parser* parser);
 Expr* parser_factor(Status* status, Parser* parser);
 Expr* parser_unary(Status* status, Parser* parser);
 Expr* parser_grouping(Status* status, Parser* parser);
+Expr* parser_call(Status* status, Parser* parser);
 Expr* parser_postfix(Status* status, Parser* parser);
 Expr* parser_primary(Status* status, Parser* parser);
 Expr* parser_list_creation(Status* status, Parser* parser);

@@ -14,7 +14,8 @@ static HashStringToInt* scanner_set_keywords(Status* status)
     } KeyWord;
 
     static const KeyWord keywords[] = {
-        {"function", FUNCTION},
+        {"function",    FUNCTION},
+        {"return",      RETURN},
 
         {"var",         VAR},
 

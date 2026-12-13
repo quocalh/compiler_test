@@ -34,6 +34,7 @@ typedef enum
 
     // keywords
     FUNCTION,
+    RETURN,
     VAR,
     FOR, WHILE, 
     IF, ELSE, 

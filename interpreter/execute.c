@@ -34,6 +34,11 @@ void interpreter_execute_stmt_dispatch(Status* status,
                 interpreter, (WhileStmt*)stmt);
             break;
 
+        case FOR_STMT:
+            interpreter_execute_for_stmt(status, 
+                interpreter, (ForStmt*)stmt);
+            break;
+
         case VARDECL_STMT:
             interpreter_execute_vardecl_statement(status, 
                 interpreter, (VarDeclareStmt*)stmt);
@@ -144,8 +149,11 @@ void interpreter_execute_while_stmt(Status* status,
 
         if (verdict)
         {
-            interpreter_execute_stmt_dispatch(status, interpreter, stmt->body);
-            if (!STATUS_OK(status)) return;
+            if (stmt->body)
+            {
+                interpreter_execute_stmt_dispatch(status, interpreter, stmt->body);
+                if (!STATUS_OK(status)) return;
+            }
         }
         else break;
     }
@@ -154,6 +162,79 @@ void interpreter_execute_while_stmt(Status* status,
     VALUE_DESTRUCT:
     value_destruct(status, value);
     return;    
+}
+
+void interpreter_execute_for_stmt(Status* status, 
+    Interpreter* interpreter, ForStmt* stmt)
+{
+    // initializer
+    Environment* new = environment_init(status, interpreter->cur_env);
+    if (!STATUS_OK(status)) return;
+    interpreter->cur_env = new;
+
+    /*
+    about the env scope of the init, cond, and update
+    it should not be seen by the a parent scope, but can be seen by the children scope
+    thus a env wrapper should help
+    
+    we can't afford the versatility of the block array appends, 
+    since it resides in arena, thus a wrapping env should solve it
+    */
+    
+    // init
+    if (stmt->initializer)
+    {
+        interpreter_execute_stmt_dispatch(status, interpreter, stmt->initializer);
+        if (!STATUS_OK(status)) goto FREE_NEW_ENV;
+    }
+
+    Value* value;
+    while (true)
+    {
+        // cond
+        if (stmt->cond)
+        {
+            value = evaluate_expr_dispatch(status, interpreter, stmt->cond);
+            if (!STATUS_OK(status))
+            {
+                value_destruct(status, value);
+                goto FREE_NEW_ENV;
+            }
+
+            bool verdict = evaluate_truthy_bool_value(value);
+
+            value_destruct(status, value);
+            if (!STATUS_OK(status)) goto FREE_NEW_ENV;
+
+            if (!verdict) break;
+        }
+
+        // body 
+        if (stmt->body)
+        {
+            interpreter_execute_stmt_dispatch(status, interpreter, stmt->body);
+            if (!STATUS_OK(status)) goto FREE_NEW_ENV;
+        }
+
+        // update
+        if (stmt->update)
+        {
+            value = evaluate_expr_dispatch(status, interpreter, stmt->update);
+            if (!STATUS_OK(status)) 
+            {
+                value_destruct(status, value);
+                goto FREE_NEW_ENV;
+            }
+
+            value_destruct(status, value);
+            if (!STATUS_OK(status)) goto FREE_NEW_ENV;
+        }
+    }
+
+    FREE_NEW_ENV:
+    interpreter->cur_env = new->enclosing;
+    interpreter_env_erase(status, new);
+    environment_destruct(status, new);
 }
 
 void interpreter_execute_vardecl_statement(Status* status,

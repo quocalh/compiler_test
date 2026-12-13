@@ -386,7 +386,7 @@ Value* evaluate_binary_primitive_mutate(Status* status,
                         right->payload.real
                     ); break;                
                 case REMAINDER:
-                    if (right->payload.integer == 0)
+                    if (right->payload.real == 0)
                         goto DIVISION_BY_ZERO;
                     goto REMAINDER_FLOAT_ERROR;
 
@@ -450,12 +450,12 @@ Value* evaluate_binary_primitive_mutate(Status* status,
     DIVISION_BY_ZERO:
     SET_STATUS(status, EVALUATE_INVALID_ARITHMETIC,
         "divide by 0.");
-    return NULL;
+    return left; // to be freed
 
     REMAINDER_FLOAT_ERROR:
     SET_STATUS(status, EVALUATE_INVALID_ARITHMETIC,
         "can't perform modulo (mod) with floats.");
-    return NULL;
+    return left; // to be freed
 }
 
 Value* evaluate_binary(Status* status, 

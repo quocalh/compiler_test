@@ -28,6 +28,10 @@ void stmt_debug_dispatch(Status* status, void* stmt,
         case WHILE_STMT:
             stmt_debug_while_stmt(status, stmt, indent);
             break;
+        
+        case FOR_STMT:
+            stmt_debug_for_stmt(status, stmt, indent);
+            break;
 
         case VARDECL_STMT:
             stmt_debug_var_declare_stmt(status, stmt, indent);
@@ -103,16 +107,16 @@ void stmt_debug_var_declare_stmt(Status* status, VarDeclareStmt* var_declare_stm
 {
     PRINT_TABS(indent); printf("VAR DECL: %s\n", var_declare_stmt->name);
 
-    indent++;
     PRINT_TABS(indent); printf("INITIALIZER: \n");
+    indent++;
 
     Expr* initializer = var_declare_stmt->initializer;
     if (!initializer)
     {
-        PRINT_TABS(indent + 1);printf("NULL*\n");
+        PRINT_TABS(indent);printf("NULL*\n");
     }
     else
-        expr_debug_dispatch(status, initializer, indent + 1);
+        expr_debug_dispatch(status, initializer, indent);
     indent--;
 }
 
@@ -127,7 +131,61 @@ void stmt_debug_while_stmt(Status* status, WhileStmt* while_stmt,
     indent--;
 
     PRINT_TABS(indent); printf("BODY: \n");
-    indent++;
-    stmt_debug_dispatch(status, while_stmt->body, indent);
-    indent--;
+    if (while_stmt->body)
+    {
+        indent++;
+        stmt_debug_dispatch(status, while_stmt->body, indent);
+        indent--;
+    }
+    else 
+    {
+        indent++;
+        printf("NULL\n");
+        indent--;
+    }
+}
+
+void stmt_debug_for_stmt(Status* status, ForStmt* for_stmt, 
+    int indent)
+{    
+    PRINT_TABS(indent); printf("FOR\n");
+
+    PRINT_TABS(indent); printf("INITIALIZER: \n");
+    if (for_stmt->initializer)
+    {
+        indent++;
+        stmt_debug_dispatch(status, for_stmt->initializer, indent);
+        indent--;
+    }
+
+    PRINT_TABS(indent); printf("COND: \n");
+    if (for_stmt->cond)
+    {
+        indent++;
+        expr_debug_dispatch(status, for_stmt->cond, indent);
+        indent--;
+    }
+
+    PRINT_TABS(indent); printf("UPDATE: \n");
+    if (for_stmt->update)
+    {
+        indent++;
+        expr_debug_dispatch(status, for_stmt->update, indent);
+        indent--;
+    }
+
+    PRINT_TABS(indent); printf("BODY: \n");
+    if (for_stmt->body)
+    {
+        indent++;
+        stmt_debug_dispatch(status, for_stmt->body, indent);
+        indent--;
+    }
+    else 
+    {
+        indent++;
+        PRINT_TABS(indent); printf("NULL\n");
+        indent--;
+    }
+
 }

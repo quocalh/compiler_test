@@ -119,6 +119,9 @@ Stmt* parser_parse_statement(Status* status, Parser* parser)
     if (token->type == WHILE)
         return (Stmt*)parser_while_stmt(status, parser);
 
+    if (token->type == FOR)
+        return (Stmt*)parser_for_stmt(status, parser);
+
     return parser_stmt(status, parser);
 }
 

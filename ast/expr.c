@@ -32,6 +32,10 @@ void expr_debug_dispatch(Status* status, Expr* expr, int indent)
         case GROUPING:
             expr_debug_grouping(status, (Grouping*)expr, indent);
             break;
+
+        case CALL:
+            expr_debug_call(status, (Call*)expr, indent);
+            break;
         
         case POSTFIX:
             expr_debug_postfix(status, (PostFix*)expr, indent);
@@ -146,6 +150,27 @@ void expr_debug_grouping(Status* status, Grouping* grouping, int indent)
 
     indent++;
     expr_debug_dispatch(status, grouping->expr, indent);
+    indent--;
+}
+
+void expr_debug_call(Status* status, Call* expr, int indent)
+{
+    PRINT_TABS(indent);
+    printf("call: \n");
+
+    indent++;
+    expr_debug_dispatch(status, expr->callee, indent);
+    indent--;
+
+    PRINT_TABS(indent); 
+    printf("args: \n");
+
+    indent++;
+    for (int i = 0; i < expr->args_count; i++)
+    {
+        Expr* expr_arg = AS(Expr**, expr->args)[i];
+        expr_debug_dispatch(status, expr_arg, indent);
+    }
     indent--;
 }
 

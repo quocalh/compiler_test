@@ -5,6 +5,8 @@
 #include "../lexer/token.h"
 #include "../misc/vector.h"
 
+#define MAX_ARGUMENT_COUNT 255
+
 typedef enum{
     EXPRESSION,
     MNEMONIC, // LEN, INT, DOUBLE 
@@ -14,12 +16,12 @@ typedef enum{
     UNARY,    
     GROUPING,
     POSTFIX,
+    CALL,
     LITERAL,
     LIST_LITERAL,
     VARIABLE,
 
-    // propose an existence of a hash map (valuetype, value -> buffer)
-    GET,
+    GET, // propose an existence of a hash map (valuetype, value -> buffer)
 } ExpressionType;
 
 // NOTE: the type variable must be on the top
@@ -32,9 +34,17 @@ typedef struct Expr{
 typedef struct{
     ExpressionType type;
     Vector* args;
+    const char* mnemonic;
 } Mnemonic; 
 // same mechanic as block
 
+typedef struct{
+    ExpressionType type;
+    Expr* callee;
+    Token* token; // to pin point the loc
+    Expr** args;
+    size_t args_count;
+} Call;
 
 typedef struct{
     ExpressionType type;
@@ -121,6 +131,7 @@ void expr_debug_logical(Status* status, Logical* logic, int indent);
 void expr_debug_binary(Status* status, Binary* binary, int indent);
 void expr_debug_unary(Status* status, Unary* unary, int indent);
 void expr_debug_grouping(Status* status, Grouping* grouping, int indent);
+void expr_debug_call(Status* status, Call* expr, int indent);
 void expr_debug_postfix(Status* status, PostFix* postfix, int indent);
 void expr_debug_literal(Status* status, Literal* literal, int indent);
 void expr_debug_list_literal(Status* status, ListLiteral* lists_literal, int indent);

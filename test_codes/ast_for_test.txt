@@ -1,0 +1,28 @@
+for (var i = 0; i < 5; i = i + 1){
+    PRINT i; 
+}
+
+PRINT "|";
+
+var b = 0;
+for (; b < 10; b = b + 1)
+{
+    PRINT b;
+    // PRINT "for loop";
+}
+
+var c = 0;
+var a = 1;
+
+// fib
+var counter = 0;
+// for (;counter < 10; counter = counter + 1)
+for (;counter < 10;)
+{
+    var tmp = c; 
+    c = a;
+    a = a + tmp;
+
+    PRINT a; 
+    counter = counter + 1;
+}

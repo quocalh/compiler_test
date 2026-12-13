@@ -1,3 +1,5 @@
+#include <string.h>
+
 #include "parser_expr.h"
 #include "parser.h"
 #include "../misc/error.h"
@@ -103,6 +105,22 @@ PostFix* parser_arena_expr_allocate_postfix(Status* status, Parser* parser,
         .index = index,
     };
     return postfix;
+}
+
+Call* parser_arena_expr_allocate_call(Status* status, Parser* parser,
+    Expr** args, size_t arg_count, Expr* callee, Token* token)
+{
+    Call* call = arena_allocate(status, parser->expression_arena, sizeof(*call));
+    if (!STATUS_OK(status)) return NULL;
+
+    *call = (Call){
+        .type = CALL,
+        .args = args, 
+        .args_count = arg_count,
+        .callee = callee,
+        .token = token,
+    };
+    return call;
 }
 
 Literal* parser_arena_expr_allocate_literal(Status* status, Parser* parser, 
@@ -418,7 +436,8 @@ Expr* parser_grouping(Status* status, Parser* parser)
     if (!STATUS_OK(status)) return NULL;
 
     if (type != LEFT_PAREN)
-        return parser_postfix(status, parser);
+        // return parser_postfix(status, parser);
+        return parser_call(status, parser);
 
     // consume the left paren
     parser->current++;
@@ -442,6 +461,113 @@ Expr* parser_grouping(Status* status, Parser* parser)
     parser->current++;
 
     return group;
+}
+
+Expr* parser_call(Status* status, Parser* parser)
+{
+    Token* token;
+    Expr* call = parser_postfix(status, parser);
+    if (!STATUS_OK(status)) return NULL;
+
+    token = parser_peek_token(status, parser, parser->current);
+    if (!STATUS_OK(status)) return NULL;
+
+    if (token->type != LEFT_PAREN)
+        return call;
+
+    Vector* args_loc_buffer = vector_init(status, sizeof(Expr**));
+    if (!STATUS_OK(status)) return NULL;
+
+    parser->current++;
+
+    int i = 0;
+    while (true)
+    {
+        token = parser_peek_token(status, parser, parser->current);
+        if (!STATUS_OK(status)) goto FAILED;
+
+        if (token->type == RIGHT_PAREN)
+        {
+            parser->current++;
+            break;
+        }
+
+        Expr* expr = parser_expression(status, parser);
+        i++;
+        if (!STATUS_OK(status)) goto FAILED;
+
+        if (i > MAX_ARGUMENT_COUNT)
+        {
+            SET_STATUS(status, AST_ARGUMENT_OVERFLOW, 
+                "can't have more than %d arguments.", MAX_ARGUMENT_COUNT);
+            goto FAILED;
+        }
+
+        vector_add(status, args_loc_buffer, &expr);
+        if (!STATUS_OK(status)) goto FAILED;
+
+        token = parser_peek_token(status, parser, parser->current);
+        if (!STATUS_OK(status)) goto FAILED;
+
+        if (token->type == RIGHT_PAREN)
+        {
+            parser->current++;
+            break;
+        }
+
+        if (token->type != COMA)
+        {
+            SET_STATUS(status, PARSER_BUILD_AST_EXPECT_A_RIGHT_PAREN,
+                "expect a right paren ')'.");
+            goto FAILED;
+        }
+
+        parser->current++;
+
+        token = parser_peek_token(status, parser, parser->current);
+        if (!STATUS_OK(status)) goto FAILED;
+
+        if (token->type == RIGHT_PAREN)
+        {
+            parser->current++;
+            break;
+        }
+    }
+
+    size_t args_length = args_loc_buffer->length;
+
+    Expr** head = (Expr**)(parser->expression_arena->ptr +
+        parser->expression_arena->current_offset);
+
+    for (size_t i = 0; i < args_length; i++)
+    {
+        Expr** slot = arena_allocate(
+            status,
+            parser->expression_arena,
+            sizeof(Expr*)
+        );
+        if (!STATUS_OK(status)) goto FAILED;
+
+        memcpy(
+            slot,
+            args_loc_buffer->ptr + i * sizeof(Expr*),
+            sizeof(Expr*)
+        );
+    }
+
+    vector_destruct(status, args_loc_buffer);
+    args_loc_buffer = NULL;
+
+    call = (Expr*)parser_arena_expr_allocate_call(
+        status, parser, head, args_length, call, token
+    );
+    if (!STATUS_OK(status)) return NULL;
+
+    return call;
+
+    FAILED:
+    vector_destruct(status, args_loc_buffer);
+    return NULL;
 }
 
 Expr* parser_postfix(Status* status, Parser* parser)

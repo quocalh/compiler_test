@@ -8,4 +8,15 @@ while (i < 10)
     else
         PRINT "number odd";
     i = i + 1;
+
+    PRINT "|";
 }
+
+var b = 0;
+PRINT b;
+
+while ((b = b + 1) != 6);
+PRINT b;
+
+while ((b = b + 1) == 7);
+PRINT b;

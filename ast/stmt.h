@@ -11,6 +11,7 @@ typedef enum{
     PRINT_STMT,
     BLOCK_STMT,
     VARDECL_STMT,
+    FUNC_DECL_STMT,
 
     IF_STMT,
     FOR_STMT,
@@ -52,17 +53,25 @@ typedef struct{
 
 typedef struct{
     StmtType type;
+    Token* token;
+    Expr** params;
+    size_t param_count;
+    Stmt* body;
+} FunctionDeclareStmt;
+
+typedef struct{
+    StmtType type;
     Expr* cond;
     Stmt* body;
 } WhileStmt;
 
 typedef struct{
     StmtType type;
-
+    // run once - the scope belong to the inner scope
+    // either var decl or expresssion
     Stmt* initializer; 
     Expr* cond; 
-    Expr* stop;
-
+    Expr* update;
     Stmt* body;
 } ForStmt;
 
